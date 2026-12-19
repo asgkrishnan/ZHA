@@ -18,20 +18,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking }) => {
         overflow: 'hidden',
       }}
     >
-      {/* Moonlit Petals Backlit Canvas */}
+      {/* Moonlit Petals Backlit Canvas (Right-side canopy) */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           zIndex: 0,
-          opacity: 0.48,
+          opacity: 0.52,
           pointerEvents: 'none',
         }}
       >
         <NightSceneBacklit />
       </div>
 
-      {/* Subtle Dark Emerald Scrim for Crisp Readability */}
+      {/* Subtle Left-Side Emerald Scrim so Hero Copy & CTAs Stay Crisp */}
       <div
         aria-hidden="true"
         style={{
@@ -39,7 +39,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking }) => {
           inset: 0,
           zIndex: 1,
           background:
-            'radial-gradient(circle at 26% 44%, rgba(7, 36, 27, 0.72) 0%, rgba(7, 36, 27, 0.34) 60%, rgba(7, 36, 27, 0.25) 100%)',
+            'linear-gradient(90deg, rgba(7, 36, 27, 0.84) 0%, rgba(7, 36, 27, 0.58) 46%, rgba(7, 36, 27, 0.14) 100%)',
           pointerEvents: 'none',
         }}
       />
