@@ -9,13 +9,17 @@ interface Petal {
   rot: number;
   vRot: number;
   alpha: number;
+  color: string;
 }
 
 const COLORS = {
   background: '#07241B',
+  branchBase: '#134E3C',
+  branchHighlight: 'rgba(212, 175, 55, 0.42)',
   blossomColor: '#E8CC75',
-  petalColor: '#F6F3EC',
-  branchColor: '#0D3B2E',
+  blossomAccent: '#F6F3EC',
+  petalIvory: '#F6F3EC',
+  petalGold: '#E8CC75',
   hazeColor: '#144B3B',
 } as const;
 
@@ -40,53 +44,93 @@ export const NightSceneBacklit: React.FC = () => {
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const isMobile = window.innerWidth < 768;
-    const flowerCount = isMobile ? 4500 : 7500;
-    const petalCount = isMobile ? 35 : 60;
+    const clusterCount = isMobile ? 420 : 680;
+    const petalCount = isMobile ? 35 : 55;
 
-    // Precompute normalized blossom coordinates along the right-side canopy (x: 0.48..1.0, y: 0.02..0.46)
-    const flowerX = new Float32Array(flowerCount);
-    const flowerY = new Float32Array(flowerCount);
-    const flowerAlpha = new Float32Array(flowerCount);
-    const flowerSize = new Float32Array(flowerCount);
+    // Precompute clustered circular blossom coordinates along top-right / right branches (x: 0.48..1.0, y: 0.02..0.46)
+    const blossomX = new Float32Array(clusterCount);
+    const blossomY = new Float32Array(clusterCount);
+    const blossomR = new Float32Array(clusterCount);
+    const blossomAlpha = new Float32Array(clusterCount);
+    const blossomAccent = new Uint8Array(clusterCount);
 
-    for (let i = 0; i < flowerCount; i++) {
+    for (let i = 0; i < clusterCount; i++) {
       const t = Math.random();
       const branch = i % 3;
-      const baseX =
+      const cx =
         branch === 0
           ? 0.52 + t * 0.48
           : branch === 1
             ? 0.58 + t * 0.42
-            : 0.66 + t * 0.34;
-      const baseY =
+            : 0.68 + t * 0.32;
+      const cy =
         branch === 0
-          ? 0.06 + Math.sin(t * Math.PI * 0.85) * 0.16
+          ? 0.06 + Math.sin(t * Math.PI * 0.85) * 0.14
           : branch === 1
-            ? 0.16 + Math.cos(t * Math.PI * 0.7) * 0.14
-            : 0.24 + Math.sin(t * Math.PI * 0.9) * 0.15;
+            ? 0.16 + Math.cos(t * Math.PI * 0.7) * 0.12
+            : 0.24 + Math.sin(t * Math.PI * 0.9) * 0.14;
 
-      const spreadX = (Math.random() - 0.5) * 0.16;
-      const spreadY = (Math.random() - 0.5) * 0.14;
-      flowerX[i] = Math.min(1, Math.max(0.48, baseX + spreadX));
-      flowerY[i] = Math.min(0.46, Math.max(0.02, baseY + spreadY));
-      flowerAlpha[i] = 0.14 + Math.random() * 0.52;
-      flowerSize[i] = Math.random() < 0.16 ? 1.8 : 1.1;
+      const spreadX = (Math.random() - 0.5) * 0.11;
+      const spreadY = (Math.random() - 0.5) * 0.09;
+      blossomX[i] = Math.min(0.99, Math.max(0.48, cx + spreadX));
+      blossomY[i] = Math.min(0.46, Math.max(0.02, cy + spreadY));
+      blossomR[i] = 2.0 + Math.random() * 1.5; // 2.0px to 3.5px soft circular blossoms
+      blossomAlpha[i] = 0.45 + Math.random() * 0.48;
+      blossomAccent[i] = i % 6 === 0 ? 1 : 0;
     }
 
-    const petals: Petal[] = Array.from({ length: petalCount }, () => ({
+    const petals: Petal[] = Array.from({ length: petalCount }, (_, idx) => ({
       x: width * (0.48 + Math.random() * 0.52),
       y: Math.random() * height,
-      vx: -0.35 - Math.random() * 0.55,
-      vy: 0.35 + Math.random() * 0.65,
-      size: 2.2 + Math.random() * 3.2,
+      vx: -0.35 - Math.random() * 0.5,
+      vy: 0.35 + Math.random() * 0.6,
+      size: 2.4 + Math.random() * 3.0,
       rot: Math.random() * Math.PI * 2,
       vRot: (Math.random() - 0.5) * 0.03,
-      alpha: 0.28 + Math.random() * 0.52,
+      alpha: 0.38 + Math.random() * 0.48,
+      color: idx % 3 === 0 ? COLORS.petalGold : COLORS.petalIvory,
     }));
 
     // Offscreen canvas for one-time static tree, haze, and blossom bake
     const offscreen = document.createElement('canvas');
     const offCtx = offscreen.getContext('2d');
+
+    const drawBranchStroke = (
+      targetCtx: CanvasRenderingContext2D,
+      strokeStyle: string,
+      lineWidth: number,
+      offsetY: number
+    ) => {
+      targetCtx.strokeStyle = strokeStyle;
+      targetCtx.lineCap = 'round';
+      targetCtx.lineWidth = lineWidth;
+      targetCtx.beginPath();
+      // Main bough sweeping from top-right
+      targetCtx.moveTo(width * 1.0, height * 0.06 + offsetY);
+      targetCtx.quadraticCurveTo(
+        width * 0.78,
+        height * 0.16 + offsetY,
+        width * 0.52,
+        height * 0.1 + offsetY
+      );
+      // Mid-right bough
+      targetCtx.moveTo(width * 1.0, height * 0.19 + offsetY);
+      targetCtx.quadraticCurveTo(
+        width * 0.8,
+        height * 0.3 + offsetY,
+        width * 0.58,
+        height * 0.24 + offsetY
+      );
+      // Upper-right dipping twig
+      targetCtx.moveTo(width * 0.96, height * 0.02 + offsetY);
+      targetCtx.quadraticCurveTo(
+        width * 0.84,
+        height * 0.32 + offsetY,
+        width * 0.68,
+        height * 0.4 + offsetY
+      );
+      targetCtx.stroke();
+    };
 
     const bakeStaticScene = () => {
       if (!offCtx) return;
@@ -102,35 +146,34 @@ export const NightSceneBacklit: React.FC = () => {
       const hazeGrad = offCtx.createRadialGradient(
         width * 0.78,
         height * 0.22,
-        12,
+        14,
         width * 0.78,
         height * 0.22,
-        Math.max(width, height) * 0.52
+        Math.max(width, height) * 0.5
       );
       hazeGrad.addColorStop(0, COLORS.hazeColor);
       hazeGrad.addColorStop(1, 'rgba(7, 36, 27, 0)');
       offCtx.fillStyle = hazeGrad;
       offCtx.fillRect(0, 0, width, height);
 
-      // 3. Curved branches anchored along top-right / right edge
-      offCtx.strokeStyle = COLORS.branchColor;
-      offCtx.lineCap = 'round';
-      offCtx.lineWidth = 4.5;
-      offCtx.beginPath();
-      offCtx.moveTo(width * 1.0, height * 0.05);
-      offCtx.quadraticCurveTo(width * 0.78, height * 0.14, width * 0.52, height * 0.1);
-      offCtx.moveTo(width * 1.0, height * 0.18);
-      offCtx.quadraticCurveTo(width * 0.8, height * 0.28, width * 0.58, height * 0.24);
-      offCtx.moveTo(width * 0.96, height * 0.02);
-      offCtx.quadraticCurveTo(width * 0.84, height * 0.32, width * 0.68, height * 0.4);
-      offCtx.stroke();
+      // 3. Rich dark-emerald branches + subtle gold highlight stroke
+      drawBranchStroke(offCtx, COLORS.branchBase, 7, 0);
+      drawBranchStroke(offCtx, COLORS.branchHighlight, 2.2, -2);
 
-      // 4. Baked golden blossoms
-      offCtx.fillStyle = COLORS.blossomColor;
-      for (let i = 0; i < flowerCount; i++) {
-        offCtx.globalAlpha = flowerAlpha[i];
-        const s = flowerSize[i];
-        offCtx.fillRect(flowerX[i] * width, flowerY[i] * height, s, s);
+      // 4. Baked 2px-3.5px circular Champagne Gold & Ivory blossoms
+      for (let i = 0; i < clusterCount; i++) {
+        offCtx.globalAlpha = blossomAlpha[i];
+        offCtx.fillStyle =
+          blossomAccent[i] === 1 ? COLORS.blossomAccent : COLORS.blossomColor;
+        offCtx.beginPath();
+        offCtx.arc(
+          blossomX[i] * width,
+          blossomY[i] * height,
+          blossomR[i],
+          0,
+          Math.PI * 2
+        );
+        offCtx.fill();
       }
       offCtx.globalAlpha = 1;
     };
@@ -160,8 +203,7 @@ export const NightSceneBacklit: React.FC = () => {
       // Blit pre-baked background, haze, branches, and blossoms in 1 call
       ctx.drawImage(offscreen, 0, 0, width, height);
 
-      // Draw drifting ivory petals
-      ctx.fillStyle = COLORS.petalColor;
+      // Draw drifting ivory-gold petals
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
         if (animate) {
@@ -172,13 +214,14 @@ export const NightSceneBacklit: React.FC = () => {
             p.y = -10;
             p.x = width * (0.48 + Math.random() * 0.52);
           }
-          if (p.x < width * 0.25) {
+          if (p.x < width * 0.28) {
             p.x = width + 8;
             p.y = Math.random() * height * 0.65;
           }
         }
         ctx.save();
         ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.beginPath();

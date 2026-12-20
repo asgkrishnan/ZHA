@@ -24,14 +24,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking }) => {
           position: 'absolute',
           inset: 0,
           zIndex: 0,
-          opacity: 0.52,
+          opacity: 0.82,
           pointerEvents: 'none',
         }}
       >
         <NightSceneBacklit />
       </div>
 
-      {/* Subtle Left-Side Emerald Scrim so Hero Copy & CTAs Stay Crisp */}
+      {/* Left-Side Radial/Linear Emerald Scrim so Hero Copy & CTAs Stay Crisp */}
       <div
         aria-hidden="true"
         style={{
@@ -39,7 +39,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBooking }) => {
           inset: 0,
           zIndex: 1,
           background:
-            'linear-gradient(90deg, rgba(7, 36, 27, 0.84) 0%, rgba(7, 36, 27, 0.58) 46%, rgba(7, 36, 27, 0.14) 100%)',
+            'radial-gradient(circle at 22% 45%, rgba(7, 36, 27, 0.82) 0%, rgba(7, 36, 27, 0.54) 48%, rgba(7, 36, 27, 0.12) 100%)',
           pointerEvents: 'none',
         }}
       />
