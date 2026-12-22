@@ -8,7 +8,6 @@ import { HeroSection } from './components/HeroSection';
 import { InteriorZones } from './components/InteriorZones';
 import { VirtualSalonTour } from './components/VirtualSalonTour';
 import { ServicesMenu } from './components/ServicesMenu';
-import { BridalAestheticSpotlight } from './components/BridalAestheticSpotlight';
 import { ReviewsLocation } from './components/ReviewsLocation';
 import { BookingModal } from './components/BookingModal';
 import { ImageLightbox, LightboxSlide } from './components/ImageLightbox';
@@ -106,10 +105,6 @@ export function App() {
         <InteriorZones onOpenLightbox={setLightboxIndex} />
         <VirtualSalonTour onBookService={handleOpenBooking} />
         <ServicesMenu onBookService={handleOpenBooking} />
-        <BridalAestheticSpotlight
-          onBookService={handleOpenBooking}
-          onOpenLightbox={setLightboxIndex}
-        />
         <ReviewsLocation />
       </main>
       <Footer />

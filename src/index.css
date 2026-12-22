@@ -93,6 +93,16 @@ a {
   padding-block: 72px;
 }
 
+section[id] {
+  scroll-margin-top: 84px;
+}
+
+.services-mobile-coverflow {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
 @media (min-width: 768px) {
   .section-pad {
     padding-block: 96px;

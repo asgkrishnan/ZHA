@@ -10,8 +10,7 @@ const NAV_LINKS = [
   { label: 'Zones', href: '#zones' },
   { label: '3D Tour', href: '#tour-3d' },
   { label: 'Services', href: '#services' },
-  { label: 'Spotlight', href: '#spotlight' },
-  { label: 'Visit', href: '#visit' },
+  { label: 'About', href: '#about' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
@@ -42,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
   }, []);
 
   useEffect(() => {
-    const sectionIds = ['zones', 'tour-3d', 'services', 'spotlight', 'visit'];
+    const sectionIds = ['zones', 'tour-3d', 'services', 'about'];
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -73,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenBooking }) => {
       style={{
         position: 'sticky',
         top: 0,
-        zIndex: 50,
+        zIndex: 100,
         background: 'rgba(7, 36, 27, 0.82)',
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',

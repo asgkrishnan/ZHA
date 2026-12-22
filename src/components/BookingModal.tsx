@@ -103,7 +103,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 100,
+        zIndex: 130,
         background: 'rgba(3, 18, 13, 0.82)',
         backdropFilter: 'blur(8px)',
         display: 'grid',

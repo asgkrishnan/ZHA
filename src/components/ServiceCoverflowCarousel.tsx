@@ -155,7 +155,10 @@ export const ServiceCoverflowCarousel: React.FC<ServiceCoverflowCarouselProps> =
   };
 
   return (
-    <div className="coverflow-mobile-only">
+    <div
+      className="coverflow-mobile-only"
+      style={{ position: 'relative', zIndex: 1, isolation: 'isolate' }}
+    >
       <div
         className="coverflow-stage"
         onTouchStart={handleTouchStart}

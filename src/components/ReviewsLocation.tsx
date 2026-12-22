@@ -14,12 +14,12 @@ import { SALON_INFO, WHATSAPP_NUMBER } from '../data/salonData';
 
 export const ReviewsLocation: React.FC = () => {
   return (
-    <section id="visit" className="section-pad">
+    <section id="about" className="section-pad">
       <div className="container">
         <div style={{ marginBottom: '36px' }}>
           <span className="eyebrow">
             <MapPin size={13} />
-            Visit Us in Mohanur
+            About Zha Salon · Mohanur
           </span>
           <h2 className="section-heading">Trusted by Mohanur &amp; Namakkal</h2>
           <p className="section-sub">
@@ -209,23 +209,23 @@ export const ReviewsLocation: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px' }} className="visit-actions">
+            <div className="visit-actions">
               <a
                 href={SALON_INFO.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gold"
-                style={{ whiteSpace: 'nowrap' }}
+                style={{ flex: '1 1 160px', whiteSpace: 'nowrap', padding: '13px 22px' }}
               >
-                <Navigation size={16} />
+                <Navigation size={16} style={{ flexShrink: 0 }} />
                 <span>Get Directions</span>
               </a>
               <a
                 href={SALON_INFO.phoneHref}
                 className="btn-outline"
-                style={{ whiteSpace: 'nowrap' }}
+                style={{ flex: '1 1 190px', whiteSpace: 'nowrap', padding: '13px 20px' }}
               >
-                <Phone size={16} color="var(--gold-light)" />
+                <Phone size={16} color="var(--gold-light)" style={{ flexShrink: 0 }} />
                 <span>Call {SALON_INFO.phoneDisplay}</span>
               </a>
             </div>
@@ -310,6 +310,11 @@ export const ReviewsLocation: React.FC = () => {
           grid-template-columns: 1fr;
           gap: 24px;
           align-items: stretch;
+        }
+        .visit-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
         }
         .zha-3d-wrap {
           display: grid;
@@ -573,9 +578,6 @@ export const ReviewsLocation: React.FC = () => {
           }
           .zha-3d-wrap {
             grid-column: 1 / -1;
-          }
-          .visit-actions {
-            grid-template-columns: 1fr 1fr !important;
           }
         }
         @media (min-width: 1120px) {
